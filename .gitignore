@@ -218,3 +218,43 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+cat >> .gitignore <<'EOF'
+
+# ==========================================
+# Node.js and npm
+# ==========================================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# macOS
+# ==========================================
+
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ==========================================
+# Local environment and credentials
+# ==========================================
+
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# ==========================================
+# Blockchain development
+# ==========================================
+
+artifacts/
+cache/
+coverage/
+EOF
