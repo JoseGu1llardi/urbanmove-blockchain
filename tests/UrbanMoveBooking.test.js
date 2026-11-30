@@ -90,4 +90,59 @@ describe("UrbanMoveBooking", function () {
       await ganacheProvider.disconnect();
     }
   });
+
+  it("should complete a booking and transfer payment to the driver", async function () {
+    const { contract, provider, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+      const driverAddress = await driver.getAddress();
+
+      // Records the driver's balance before the booking is completed.
+      const balanceBefore = await provider.getBalance(driverAddress);
+
+      // Creates a booking and deposits the passenger's payment.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(driverAddress, { value: fare });
+
+      await createTransaction.wait();
+
+      // Allows the assigned driver to complete the booking.
+      const completeTransaction = await contract
+        .connect(driver)
+        .completeBooking(0);
+
+      await completeTransaction.wait();
+
+      // Checks that the booking status is COMPLETED.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(1n);
+
+      // Gets the receipt of the completed booking transaction.
+      const receipt = await completeTransaction.wait();
+
+      // Calculates the gas cost paid by the driver.
+      const gasCost = receipt.gasUsed * receipt.gasPrice;
+
+      // Reads the driver's balance at the transaction block.
+      const balanceAfter = await provider.getBalance(
+        driverAddress,
+        receipt.blockNumber,
+      );
+
+      // Checks the payment received, accounting for gas.
+      expect(balanceAfter).to.equal(balanceBefore + fare - gasCost);
+
+      // Checks that the contract no longer holds the booking payment.
+      const contractBalance = await provider.getBalance(
+        await contract.getAddress(),
+      );
+
+      expect(contractBalance).to.equal(0n);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
 });
