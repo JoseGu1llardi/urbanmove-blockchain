@@ -145,4 +145,34 @@ describe("UrbanMoveBooking", function () {
       await ganacheProvider.disconnect();
     }
   });
+
+  it("should reject booking completion by an unauthorized account", async function () {
+    const { contract, provider, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+
+      // Gets a third account that is not the assigned driver.
+      const unauthorizedAccount = await provider.getSigner(2);
+
+      // Creates a booking assigned to the legitimate driver.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(await driver.getAddress(), { value: fare });
+
+      await createTransaction.wait();
+
+      // Attempts to complete the booking using an unauthorized account.
+      await expect(
+        contract.connect(unauthorizedAccount).completeBooking.staticCall(0),
+      ).to.be.rejected;
+
+      // Checks that the booking remains pending after the rejected attempt.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(0n);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
 });
