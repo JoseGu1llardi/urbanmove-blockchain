@@ -8,7 +8,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "mocha \"tests/**/*.test.js\""
   },
   "repository": {
     "type": "git",
@@ -24,6 +24,11 @@
   "homepage": "https://github.com/JoseGu1llardi/urbanmove-blockchain#readme",
   "private": "true",
   "devDependencies": {
-    "ganache": "7.9.2"
+    "chai": "^6.3.0",
+    "chai-as-promised": "^8.0.2",
+    "ethers": "^6.17.0",
+    "ganache": "7.9.2",
+    "mocha": "^12.0.3",
+    "solc": "^0.8.39"
   }
 }
