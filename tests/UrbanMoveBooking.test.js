@@ -249,4 +249,37 @@ describe("UrbanMoveBooking", function () {
       await ganacheProvider.disconnect();
     }
   });
+
+  it("should reject a refund request for a completed booking", async function () {
+    const { contract, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+
+      // Creates a booking and deposits the passenger's payment.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(await driver.getAddress(), { value: fare });
+
+      await createTransaction.wait();
+
+      // Allows the assigned driver to complete the booking.
+      const completeTransaction = await contract
+        .connect(driver)
+        .completeBooking(0);
+
+      await completeTransaction.wait();
+
+      // Attempts to refund a booking that is already completed.
+      await expect(contract.connect(passenger).requestRefund.staticCall(0)).to
+        .be.rejected;
+
+      // Checks that the booking remains completed.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(1n);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
 });
