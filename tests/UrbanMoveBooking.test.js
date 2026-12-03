@@ -176,6 +176,51 @@ describe("UrbanMoveBooking", function () {
     }
   });
 
+  it("should reject booking completion after the timeout expires", async function () {
+    const { contract, provider, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+
+      // Creates a booking and deposits the passenger's payment.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(await driver.getAddress(), { value: fare });
+
+      await createTransaction.wait();
+
+      // Advances the local blockchain time by 24 hours and one second.
+      await ganacheProvider.request({
+        method: "evm_increaseTime",
+        params: [86401],
+      });
+
+      // Mines a block to apply the updated blockchain time.
+      await ganacheProvider.request({
+        method: "evm_mine",
+        params: [],
+      });
+
+      // Attempts to complete the booking after the deadline.
+      await expect(contract.connect(driver).completeBooking.staticCall(0)).to.be
+        .rejected;
+
+      // Checks that the booking remains pending.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(0n);
+
+      // Checks that the contract still holds the passenger's payment.
+      const contractBalance = await provider.getBalance(
+        await contract.getAddress(),
+      );
+
+      expect(contractBalance).to.equal(fare);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
+
   it("should refund the passenger after the timeout expires", async function () {
     const { contract, provider, passenger, driver, ganacheProvider } =
       await deployContract();
