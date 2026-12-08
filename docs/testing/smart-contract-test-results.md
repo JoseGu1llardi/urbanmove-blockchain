@@ -45,23 +45,24 @@ I manually tested the following scenarios using Remix:
 
 ## 3. Automated Test Scenarios
 
-I implemented nine automated tests to verify the contract's main functionality and restrictions.
+The automated test suite contains ten scenarios:
 
-| Test                                            | Expected Result                           |
-| ----------------------------------------------- | ----------------------------------------- |
-| Deploy the contract                             | Deployment successful                     |
-| Create a booking with payment                   | Booking created and payment held          |
-| Create a booking with an invalid driver address | Operation rejected                        |
-| Create a booking with zero payment              | Operation rejected                        |
-| Complete a booking as the assigned driver       | Booking completed and payment transferred |
-| Complete a booking from an unauthorized account | Operation rejected                        |
-| Request a refund after the timeout              | Refund processed                          |
-| Request a refund before the timeout             | Operation rejected                        |
-| Request a refund for a completed booking        | Operation rejected                        |
+| Test                                           | Expected Result                                  | Observed Result |
+| ---------------------------------------------- | ------------------------------------------------ | --------------- |
+| Deploy the contract                            | Contract deployed successfully                   | Passed          |
+| Create booking with payment                    | Booking created and payment held in the contract | Passed          |
+| Create booking with invalid driver address     | Transaction rejected                             | Passed          |
+| Create booking with zero payment               | Transaction rejected                             | Passed          |
+| Complete booking as the assigned driver        | Booking completed and payment transferred        | Passed          |
+| Complete booking using an unauthorised account | Transaction rejected                             | Passed          |
+| Complete booking after the 24-hour timeout     | Transaction rejected and booking remains pending | Passed          |
+| Request refund after the 24-hour timeout       | Booking refunded and contract balance cleared    | Passed          |
+| Request refund before the timeout              | Transaction rejected                             | Passed          |
+| Request refund for a completed booking         | Transaction rejected                             | Passed          |
 
-**Automated test result: 9 passing.**
+**Automated test result: 10 passing.**
 
-I used Ganache time manipulation to test the 24-hour refund condition without waiting in real time.
+The automated tests use Ganache time manipulation to simulate the 24-hour timeout without waiting in real time.
 
 ## 4. Booking State Validation
 
@@ -88,13 +89,13 @@ I tested two payment scenarios using 0.01 ETH for each booking.
 
 I checked the contract balance after both operations. The final balance was 0 ETH.
 
-This confirmed that the funds were transferred in both tested scenarios.
+The results confirmed that the contract released the escrowed funds after each operation. The driver's payment was verified through a balance comparison that accounted for gas costs. For the refund scenario, I confirmed the REFUNDED status and the contract's zero balance.
 
 ## 6. Testing Limitations
 
 The manual tests were performed using Remix and a local Ganache blockchain. The automated tests were executed using Mocha, Chai, Ethers.js and Ganache.
 
-The time-based refund tests used Ganache's time manipulation functionality to simulate the passage of 24 hours.
+The time-based tests used Ganache's time manipulation functionality to simulate 24 hours and one second without waiting in real time.
 
 I did not perform a formal security audit, load testing or testing on a public blockchain. The automated tests verify the expected behaviour of the implemented scenarios, but they do not cover every possible input or security vulnerability.
 
@@ -102,7 +103,7 @@ Therefore, these results demonstrate the tested prototype behaviour but do not e
 
 ## 7. Supporting Evidence
 
-I captured screenshots of the compilation, successful transactions, rejected operations and final booking states.
+I captured screenshots showing the contract compilation, successful transactions, rejected operations and final booking states during manual testing.
 
 The screenshots are stored in:
 
@@ -123,4 +124,4 @@ The evidence includes:
 - `q2-request-refund-compiled.png`
 - `q2-request-refund-success.png`
 
-These screenshots provide visual evidence of the manual compilation, transaction and booking-state testing scenarios.
+These screenshots provide visual evidence of the manual compilation, transaction execution, rejected operations and booking-state validation.
