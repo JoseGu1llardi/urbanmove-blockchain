@@ -4,15 +4,13 @@
 
 ### Definition
 
-Observability is the ability of the parties involved in a contract to observe each other's performance or provide evidence that their obligations have been fulfilled (Szabo, 1996).
-
-In simple terms, the parties should be able to monitor whether the agreed obligations are being fulfilled.
+Observability allows the parties involved in a smart contract to monitor whether contractual obligations are being fulfilled (Szabo, 1996). In the UrbanMove prototype, the public `bookings` mapping stores information such as the passenger address, driver address, fare, creation timestamp and booking status. Anyone can inspect this information because the mapping is public. However, the blockchain cannot independently verify whether a physical taxi journey has actually taken place. The completion of a journey still depends on the assigned driver calling the `completeBooking()` function.
 
 ### Application to the UrbanMove Prototype
 
 In the UrbanMove smart contract:
 
-- The passenger and driver can inspect booking information through the public `bookings` mapping.
+- The booking information can be inspected by anyone because the `bookings` mapping is public.
 - Each booking stores the passenger address, driver address, fare, creation timestamp and current status.
 - The booking status indicates whether the booking is `PENDING`, `COMPLETED` or `REFUNDED`.
 
@@ -41,7 +39,7 @@ Observability allows the parties involved in a smart contract to monitor whether
 
 ### Definition
 
-Verifiability is the ability of a party to prove to an arbitrator that a contract has been performed or breached, or the ability of the arbitrator to determine this through other means (Szabo, 1996).
+Verifiability allows a party to demonstrate to an arbitrator that a contract has been performed or breached (Szabo, 1996). In the UrbanMove prototype, the `require()` statements validate the conditions for booking creation, journey completion and refunds. The booking status and blockchain transaction history provide evidence of the operations performed. Automated tests also verify whether the contract follows its expected rules. However, these mechanisms cannot independently prove that a physical taxi journey took place. The prototype does not include an external arbitrator or a dispute-resolution mechanism to investigate disagreements between passengers and drivers.
 
 In simple terms, verifiability means that there must be sufficient evidence to demonstrate whether the agreed conditions have been fulfilled or violated.
 
@@ -76,7 +74,7 @@ The current prototype also does not include an independent arbitrator or a dispu
 
 ### Working Paragraph
 
-Verifiability allows a party to demonstrate to an arbitrator that a contract has been performed or breached (Szabo, 1996). In the UrbanMove prototype, the `require()` statements validate the conditions for booking creation, journey completion and refunds. The booking status and blockchain transaction history provide evidence of the operations performed. Automated tests also verify whether the contract follows its expected rules. However, these mechanisms cannot independently prove that a physical taxi journey took place. The prototype does not include an external arbitrator or a dispute-resolution mechanism to investigate disagreements between passengers and drivers.
+Observability allows the parties involved in a smart contract to monitor whether contractual obligations are being fulfilled (Szabo, 1996). In the UrbanMove prototype, the public `bookings` mapping stores information such as the passenger address, driver address, fare, creation timestamp and booking status. Anyone can inspect this information because the mapping is public. However, the blockchain cannot independently verify whether a physical taxi journey has actually taken place. The completion of a journey still depends on the assigned driver calling the `completeBooking()` function.
 
 ## 3. Privity
 
