@@ -8,13 +8,13 @@ In my UrbanMove prototype, booking information is recorded through blockchain tr
 
 This provides a record of booking and payment activity that can help users review what happened during a transaction.
 
-However, immutability also creates a limitation. If incorrect information is recorded, it cannot simply be removed from the blockchain. For this reason, I validate important inputs before creating a booking, including the driver's address and the payment amount.
+However, immutability also creates a limitation. If incorrect information is recorded, it cannot simply be removed from the blockchain. For this reason, I validate important inputs before creating a booking. The contract checks that the driver's address is not zero, that the driver is not the passenger, and that the payment amount is greater than zero.
 
 ## 2. Transparency
 
 Transparency means that blockchain transactions and relevant contract data can be inspected and independently verified by participants who have access to the network. On public blockchains, transaction information is generally visible to anyone. This can improve accountability because users do not need to rely only on a company's private records (Ethereum.org, n.d.).
 
-In my UrbanMove prototype, the `bookings` mapping is public. This allows users to inspect booking information, including the passenger address, driver address, fare, creation timestamp and current status.
+In my UrbanMove prototype, the `bookings` mapping is public. This allows anyone with access to the blockchain network to inspect booking information, including the passenger address, driver address, fare, creation timestamp and current status.
 
 This can help passengers and drivers verify payment-related information and check whether a booking was completed or refunded.
 
