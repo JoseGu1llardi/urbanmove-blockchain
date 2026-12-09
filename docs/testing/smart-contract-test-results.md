@@ -14,7 +14,7 @@ I used the following environment:
 - Local blockchain network
 - Chain ID: 1337
 
-I deployed the contract to the local Ganache network and used two accounts to represent the passenger and the driver.
+I deployed the contract to the local Ganache network. I used three accounts to represent the passenger, the assigned driver and an unauthorised account.
 
 ### Automated testing
 
@@ -26,7 +26,7 @@ I also created an automated test suite using:
 - Chai-as-Promised v8.0.2
 - Ethers.js v6.17.0
 - Ganache v7.9.2
-- Solidity compiler 0.8.39
+- Solidity compiler v0.8.39
 
 The automated tests compile and deploy a fresh contract on an in-memory Ganache blockchain for each test.
 
@@ -42,6 +42,13 @@ I manually tested the following scenarios using Remix:
 | Complete a pending booking as the assigned driver | Status changes to COMPLETED | Successful      |
 | Request a refund for a completed booking          | Request rejected            | Rejected        |
 | Request a refund after the 24-hour timeout        | Refund processed            | Successful      |
+| Complete a booking using an unauthorised account  | Transaction rejected        | Rejected        |
+| Complete a booking after the 24-hour timeout      | Transaction rejected        | Rejected        |
+| Request a refund before the 24-hour timeout       | Transaction rejected        | Rejected        |
+
+The three additional negative scenarios were tested on 9 December 2026 using a new contract deployment on Ganache.
+
+For these scenarios, I confirmed that the rejected transactions were mined with failed execution status. I also checked the booking state after the unauthorised completion attempt and the early refund attempt. Both bookings remained in the PENDING state.
 
 ## 3. Automated Test Scenarios
 
@@ -68,11 +75,18 @@ The automated tests use Ganache time manipulation to simulate the 24-hour timeou
 
 I checked the stored booking information using the contract's public mapping.
 
-During manual testing, I confirmed the following results:
+During the earlier manual testing session, I confirmed the following results:
 
 - Booking ID 0 reached the COMPLETED state.
 - Booking ID 1 reached the REFUNDED state.
 - Both bookings stored the correct passenger, driver and fare information.
+
+During the additional manual tests on 9 December 2026, I deployed a fresh contract after restarting Ganache. The booking IDs started again from zero.
+
+I confirmed the following results in this additional session:
+
+- Booking ID 0 remained in the PENDING state after an unauthorised completion attempt.
+- Booking ID 1 remained in the PENDING state after an early refund attempt.
 
 The contract uses the following status values:
 
@@ -103,7 +117,7 @@ Therefore, these results demonstrate the tested prototype behaviour but do not e
 
 ## 7. Supporting Evidence
 
-I captured screenshots showing the contract compilation, successful transactions, rejected operations and final booking states during manual testing.
+I captured screenshots showing the contract compilation, successful transactions, rejected operations and booking states during manual testing.
 
 The screenshots are stored in:
 
@@ -112,16 +126,21 @@ The screenshots are stored in:
 The evidence includes:
 
 - `q2-booking-completed-status.png`
+- `q2-booking-pending-after-early-refund.png`
+- `q2-booking-pending-after-unauthorized.png`
 - `q2-booking-refunded-status.png`
 - `q2-complete-booking-compiled.png`
 - `q2-complete-booking-success.png`
+- `q2-complete-booking-timeout-expired.png`
+- `q2-complete-booking-unauthorized.png`
 - `q2-create-booking-invalid-driver.png`
 - `q2-create-booking-pending.png`
 - `q2-create-booking-success.png`
 - `q2-create-booking-zero-payment.png`
+- `q2-refund-before-timeout-rejected.png`
 - `q2-refund-booking-pending.png`
 - `q2-refund-rejected-completed-booking.png`
 - `q2-request-refund-compiled.png`
 - `q2-request-refund-success.png`
 
-These screenshots provide visual evidence of the manual compilation, transaction execution, rejected operations and booking-state validation.
+These screenshots provide visual evidence of manual compilation, successful transactions, rejected operations and booking-state validation.
