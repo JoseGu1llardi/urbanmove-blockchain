@@ -74,7 +74,7 @@ The current prototype also does not include an independent arbitrator or a dispu
 
 ### Working Paragraph
 
-Observability allows the parties involved in a smart contract to monitor whether contractual obligations are being fulfilled (Szabo, 1996). In the UrbanMove prototype, the public `bookings` mapping stores information such as the passenger address, driver address, fare, creation timestamp and booking status. Anyone can inspect this information because the mapping is public. However, the blockchain cannot independently verify whether a physical taxi journey has actually taken place. The completion of a journey still depends on the assigned driver calling the `completeBooking()` function.
+Verifiability allows a party to demonstrate to an arbitrator that a contract has been performed or breached (Szabo, 1996). In the UrbanMove prototype, the `require()` statements validate the conditions for creating, completing and refunding a booking. The `BookingStatus` value records whether a booking is pending, completed or refunded, while the blockchain transaction history provides evidence of the operations performed. Automated tests also verify whether the contract follows its expected rules, including successful payments and rejected transactions. However, these mechanisms cannot independently prove that a physical taxi journey took place. The prototype also does not include an independent arbitrator or a dispute-resolution mechanism.
 
 ## 3. Privity
 
