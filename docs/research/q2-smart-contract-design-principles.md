@@ -152,13 +152,13 @@ Therefore, the prototype automates specific booking and payment obligations, but
 
 ### Relevant Contract Elements
 
-| Contract Element    | Contribution                                                            |
-| ------------------- | ----------------------------------------------------------------------- |
-| `createBooking()`   | Receives and holds the passenger's payment.                             |
-| `completeBooking()` | Allows the assigned driver to complete the booking and receive payment. |
-| `requestRefund()`   | Allows the passenger to recover the payment after the timeout.          |
-| `require()`         | Prevents operations when the defined conditions are not satisfied.      |
-| `BookingStatus`     | Prevents a booking from being completed or refunded more than once.     |
+| Contract Element    | Contribution                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `createBooking()`   | Receives and holds the passenger's payment.                                                                                             |
+| `completeBooking()` | Allows the assigned driver to complete the booking and receive payment.                                                                 |
+| `requestRefund()`   | Allows the passenger to recover the payment after the timeout.                                                                          |
+| `require()`         | Prevents operations when the defined conditions are not satisfied.                                                                      |
+| `BookingStatus`     | Records the booking state. Together with the `require()` checks, it prevents a booking from being completed or refunded more than once. |
 
 ### Working Paragraph
 
