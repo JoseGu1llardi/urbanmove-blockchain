@@ -52,22 +52,24 @@ For these scenarios, I confirmed that the rejected transactions were mined with 
 
 ## 3. Automated Test Scenarios
 
-The automated test suite contains ten scenarios:
+The automated test suite contains twelve scenarios:
 
-| Test                                           | Expected Result                                  | Observed Result |
-| ---------------------------------------------- | ------------------------------------------------ | --------------- |
-| Deploy the contract                            | Contract deployed successfully                   | Passed          |
-| Create booking with payment                    | Booking created and payment held in the contract | Passed          |
-| Create booking with invalid driver address     | Transaction rejected                             | Passed          |
-| Create booking with zero payment               | Transaction rejected                             | Passed          |
-| Complete booking as the assigned driver        | Booking completed and payment transferred        | Passed          |
-| Complete booking using an unauthorised account | Transaction rejected                             | Passed          |
-| Complete booking after the 24-hour timeout     | Transaction rejected and booking remains pending | Passed          |
-| Request refund after the 24-hour timeout       | Booking refunded and contract balance cleared    | Passed          |
-| Request refund before the timeout              | Transaction rejected                             | Passed          |
-| Request refund for a completed booking         | Transaction rejected                             | Passed          |
+| Test                                                    | Expected Result                                                                          | Observed Result |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------- |
+| Deploy the contract                                     | Contract deployed successfully                                                           | Passed          |
+| Create booking with payment                             | Booking created and payment held in the contract                                         | Passed          |
+| Create booking with invalid driver address              | Transaction rejected                                                                     | Passed          |
+| Create booking with zero payment                        | Transaction rejected                                                                     | Passed          |
+| Complete booking as the assigned driver                 | Booking completed and payment transferred                                                | Passed          |
+| Complete booking using an unauthorised account          | Transaction rejected                                                                     | Passed          |
+| Complete booking after the 24-hour timeout              | Transaction rejected and booking remains pending                                         | Passed          |
+| Request refund after the 24-hour timeout                | Booking refunded, passenger receives the fare minus gas, and contract balance is cleared | Passed          |
+| Request refund using an unauthorised account            | Transaction rejected and booking remains pending                                         | Passed          |
+| Request a second refund for an already refunded booking | Transaction rejected and booking remains refunded                                        | Passed          |
+| Request refund before the timeout                       | Transaction rejected                                                                     | Passed          |
+| Request refund for a completed booking                  | Transaction rejected                                                                     | Passed          |
 
-**Automated test result: 10 passing.**
+**Automated test result: 12 passing (1s).**
 
 The automated tests use Ganache time manipulation to simulate the 24-hour timeout without waiting in real time.
 
@@ -103,7 +105,9 @@ I tested two payment scenarios using 0.01 ETH for each booking.
 
 I checked the contract balance after both operations. The final balance was 0 ETH.
 
-The results confirmed that the contract released the escrowed funds after each operation. The driver's payment was verified through a balance comparison that accounted for gas costs. For the refund scenario, I confirmed the REFUNDED status and the contract's zero balance.
+The automated tests also compare the driver's balance before and after the completion transaction. The calculation accounts for the gas cost paid by the driver.
+
+For the refund scenario, the automated test compares the passenger's balance before and after the refund transaction. It accounts for the gas cost paid by the passenger and verifies that the net balance increase equals the fare minus the gas cost. The test also confirms that the booking status is REFUNDED and that the contract balance is zero.
 
 ## 6. Testing Limitations
 
