@@ -269,6 +269,107 @@ describe("UrbanMoveBooking", function () {
     }
   });
 
+  it("should reject a refund request from an unauthorized account", async function () {
+    const { contract, provider, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+
+      // Gets a third account that is not the original passenger.
+      const unauthorizedAccount = await provider.getSigner(2);
+
+      // Creates a booking assigned to the legitimate driver.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(await driver.getAddress(), { value: fare });
+
+      await createTransaction.wait();
+
+      // Advances the local blockchain time beyond the refund timeout.
+      await ganacheProvider.request({
+        method: "evm_increaseTime",
+        params: [86401],
+      });
+
+      // Mines a block to apply the updated blockchain time.
+      await ganacheProvider.request({
+        method: "evm_mine",
+        params: [],
+      });
+
+      // Attempts to request a refund using an unauthorized account.
+      await expect(
+        contract.connect(unauthorizedAccount).requestRefund.staticCall(0),
+      ).to.be.rejected;
+
+      // Checks that the booking remains pending.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(0n);
+
+      // Checks that the contract still holds the passenger's payment.
+      const contractBalance = await provider.getBalance(
+        await contract.getAddress(),
+      );
+
+      expect(contractBalance).to.equal(fare);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
+
+  it("should reject a second refund request for an already refunded booking", async function () {
+    const { contract, provider, passenger, driver, ganacheProvider } =
+      await deployContract();
+
+    try {
+      const fare = ethers.parseEther("0.01");
+
+      // Creates a booking and deposits the passenger's payment.
+      const createTransaction = await contract
+        .connect(passenger)
+        .createBooking(await driver.getAddress(), { value: fare });
+
+      await createTransaction.wait();
+
+      // Advances the local blockchain time beyond the refund timeout.
+      await ganacheProvider.request({
+        method: "evm_increaseTime",
+        params: [86401],
+      });
+
+      // Mines a block to apply the updated blockchain time.
+      await ganacheProvider.request({
+        method: "evm_mine",
+        params: [],
+      });
+
+      // Processes the first refund successfully.
+      const refundTransaction = await contract
+        .connect(passenger)
+        .requestRefund(0);
+
+      await refundTransaction.wait();
+
+      // Attempts to refund the same booking a second time.
+      await expect(contract.connect(passenger).requestRefund.staticCall(0)).to
+        .be.rejected;
+
+      // Confirms that the booking remains refunded.
+      const booking = await contract.bookings(0);
+      expect(booking.status).to.equal(2n);
+
+      // Confirms that the contract balance remains zero.
+      const contractBalance = await provider.getBalance(
+        await contract.getAddress(),
+      );
+
+      expect(contractBalance).to.equal(0n);
+    } finally {
+      await ganacheProvider.disconnect();
+    }
+  });
+
   it("should reject a refund request before the timeout expires", async function () {
     const { contract, passenger, driver, ganacheProvider } =
       await deployContract();
