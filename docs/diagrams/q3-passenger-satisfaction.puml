@@ -1,0 +1,67 @@
+
+@startuml UrbanMovePassengerSatisfaction
+
+title UrbanMove - Passenger Satisfaction and Blockchain
+
+|Passenger|
+start
+:Submit taxi booking request;
+:Provide pickup and destination details;
+
+|Privacy and Regulatory Controls\n(Proposed Design)|
+:Apply data minimisation;
+:Define purpose and retention of personal data;
+:Protect personal and location data off-chain;
+:Use encryption and access controls;
+
+|UrbanMove Taxi Service|
+:Receive booking request;
+:Verify driver and vehicle SPSV licences;
+:Assign verified driver;
+
+|Blockchain / Smart Contract|
+:Create booking;
+:Hold passenger payment in escrow;
+:Set booking status to PENDING;
+
+|UrbanMove Taxi Service|
+:Assigned driver performs the journey;
+
+|Blockchain / Smart Contract|
+if (Does the assigned driver call\ncompleteBooking() within 24 hours?) then (Yes)
+
+    :Check assigned driver and PENDING status;
+    :Change booking status to COMPLETED;
+    :Transfer fare to driver;
+
+    |Passenger|
+    :View payment transaction confirmation;
+
+else (No)
+
+    :Keep booking in PENDING status;
+
+    |Passenger|
+    :Wait until the 24-hour timeout expires;
+    :Call requestRefund();
+
+    |Blockchain / Smart Contract|
+    :Check passenger, booking status and timeout;
+    :Change booking status to REFUNDED;
+    :Return fare to passenger;
+
+    |Passenger|
+    :View refund transaction confirmation;
+
+endif
+
+|Privacy and Regulatory Controls\n(Proposed Design)|
+:Maintain GDPR and Irish Data Protection Act compliance;
+:Protect data throughout its lifecycle;
+
+|Passenger|
+:Benefit from transparency, security and payment confidence;
+
+stop
+
+@enduml
