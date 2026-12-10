@@ -247,12 +247,27 @@ describe("UrbanMoveBooking", function () {
         params: [],
       });
 
+      // Records the passenger's balance before receiving the refund.
+      const passengerAddress = await passenger.getAddress();
+      const balanceBefore = await provider.getBalance(passengerAddress);
+
       // Allows the passenger to request the refund.
       const refundTransaction = await contract
         .connect(passenger)
         .requestRefund(0);
 
-      await refundTransaction.wait();
+      // Gets the transaction receipt and calculates the gas cost.
+      const receipt = await refundTransaction.wait();
+      const gasCost = receipt.gasUsed * receipt.gasPrice;
+
+      // Reads the passenger's balance after the refund transaction.
+      const balanceAfter = await provider.getBalance(
+        passengerAddress,
+        receipt.blockNumber,
+      );
+
+      // Checks the refund received, accounting for the gas cost.
+      expect(balanceAfter).to.equal(balanceBefore + fare - gasCost);
 
       // Checks that the booking status is REFUNDED.
       const booking = await contract.bookings(0);
