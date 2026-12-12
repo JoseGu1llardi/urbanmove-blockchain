@@ -219,9 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-
-cat >> .gitignore <<'EOF'
-
 # ==========================================
 # Node.js and npm
 # ==========================================
@@ -257,4 +254,11 @@ credentials.json
 artifacts/
 cache/
 coverage/
-EOF
+
+# ==========================================
+# Office lock files and poster template
+# ==========================================
+
+~$*
+.~*
+Poster Presentation Template*.pptx
